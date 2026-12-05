@@ -30,37 +30,26 @@ class Program
         
         int squares = 0;
         
+        // Iterating vertically down the rows of the forest to check for a tree
         for (int i = 0; i < SIZE - 1; i++)
         {
+            // Iterating horizontally along each row to check for a tree
             for (int j = 0; j < SIZE - 1; j++)
             {
+                // If a tree is found, iterate horizontally, and try to find another tree
                 if (forest[i, j])
                 {
-                    // Iterating along the top edge of the square
                     for (int k = j + 1; k < SIZE; k++)
                     {
-                        if (forest[i, k])
+                        // If there is no top-right corner, ignore this position
+                        if (!forest[i, k])
                         {
-                            // If the length of the top edge would cause the side edge
-                            // to extend below the bounds of the forest, stop searching
-                            if (i + (k - j) >= SIZE)
-                            {
-                                break;
-                            }
-                        
-                            // The coordinates of each vertex of the square can be
-                            // calculated from just the position of the top two corners
-                            bool bottomleft = forest[i + k - j, j];
-                            bool bottomright = forest[i + k - j, k];
-                        
-                            // The top left and right were already checked above
-                            bool square = bottomleft && bottomright;
-
-                            if (square)
-                            {
-                                squares++;
-                            }
+                            continue;
                         }
+                        
+                        // If there is a top-right corner, calculate the rest of the square
+                        bool square = CheckForSquare((i, j), (i, k), forest);
+                        squares += square ? 1 : 0;
                     }
                 }
             }
@@ -86,44 +75,15 @@ class Program
                         // Iterating left from the position of the found tree
                         for (int l = j + 1; l < SIZE; l++)
                         {
-                            // If there is a top-right corner, calculate the rest of the square
-                            if (forest[k, l])
+                            // If there is no top-right corner, ignore this position
+                            if (!forest[k, l])
                             {
-                                int dr = k - i;
-                                int dc = l - j;
-                                
-                                // Ensuring each square is only counted once
-                                if (dc < Math.Abs(dr) || (dc == Math.Abs(dr) && dr < 0))
-                                {
-                                    continue;
-                                }
-                                
-                                int rowBR = k - dc;
-                                int colBR = l + dr;
-
-                                int rowBL = i - dc;
-                                int colBL = j + dr;
-
-                                // Checking that each calculated vertex lies entirely
-                                // within the forest
-                                if (rowBL < 0 || rowBL >= SIZE ||
-                                    colBL < 0 || colBL >= SIZE ||
-                                    rowBR < 0 || rowBR >= SIZE ||
-                                    colBR < 0 || colBR >= SIZE)
-                                {
-                                    continue;
-                                }
-
-                                bool topleft = forest[i, j];
-                                bool topright = forest[k, l];
-                                bool bottomleft = forest[rowBL, colBL];
-                                bool bottomright = forest[rowBR, colBR];
-                                
-                                if (topleft && topright && bottomleft && bottomright)
-                                {
-                                    squares++;
-                                }
+                                continue;
                             }
+                            
+                            // If there is a top-right corner, calculate the rest of the square
+                            bool square = CheckForSquare((i, j), (k, l), forest);
+                            squares += square ? 1 : 0;
                         }
                     }
                 }
@@ -131,5 +91,37 @@ class Program
         }
 
         Console.WriteLine(squares);
+    }
+
+    static bool CheckForSquare((int row, int col) topleft, (int row, int col) topright, bool[,] forest)
+    {
+        const int SIZE = 142;
+        
+        int dr = topright.row - topleft.row;
+        int dc = topright.col - topleft.col;
+                                
+        // Ensuring each square is only counted once
+        if (dc < Math.Abs(dr) || (dc == Math.Abs(dr) && dr < 0))
+        {
+            return false;
+        }
+                                
+        int rowBR = topright.row - dc;
+        int colBR = topright.col + dr;
+
+        int rowBL = topleft.row - dc;
+        int colBL = topleft.col + dr;
+
+        // Checking that each calculated vertex lies entirely within the forest
+        if (rowBL is < 0 or >= SIZE || colBL is < 0 or >= SIZE ||
+            rowBR is < 0 or >= SIZE || colBR is < 0 or >= SIZE)
+        {
+            return false;
+        }
+        
+        bool bottomleft = forest[rowBL, colBL];
+        bool bottomright = forest[rowBR, colBR];
+                                
+        return bottomleft && bottomright;
     }
 }
