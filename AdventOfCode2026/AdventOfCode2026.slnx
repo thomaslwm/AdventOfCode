@@ -3,4 +3,5 @@
   <Project Path="AdventOfCode2026-Day2/AdventOfCode2026-Day2.csproj" />
   <Project Path="AdventOfCode2026-Day3/AdventOfCode2026-Day3.csproj" />
   <Project Path="AdventOfCode2026-Day4/AdventOfCode2026-Day4.csproj" />
+  <Project Path="AdventOfCode2026-Day5/AdventOfCode2026-Day5.csproj" />
 </Solution>
