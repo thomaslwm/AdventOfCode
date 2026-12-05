@@ -20,58 +20,12 @@ class Program
         }
 
         int instructions = 0;
-
+        string shortest;
+        
         foreach (char[] barcode in barcodes)
         {
-            int barcodeInstructions = barcode.Length;
-
-            // Iteratively try longer and longer sequences, until one is found that works
-            for (int i = 0; i < barcode.Length; i++)
-            {
-                // Trying a sequence of length i
-                List<char> shortened = barcode.ToList().GetRange(0, i + 1);       
-                
-                bool valid = true;
-                
-                for (int j = 0; j < barcode.Length; j++)
-                {
-                    // If the character at this position is a '?' it can be safely ignored
-                    bool variable = barcode[j] == '?';
-                    
-                    // The shortened code can be looped infinitely, so the index
-                    // within the loop is found
-                    int shortIndex = j % shortened.Count;
-                    
-                    if (shortened[shortIndex] != barcode[j] && !variable)
-                    {
-                        // If the shortened code contains a '?' it can be swapped
-                        // with the value in the full code at the complete index
-                        // to ensure that invalid short codes are not counted
-                        if (shortened[shortIndex] == '?')
-                        {
-                            shortened[shortIndex] = barcode[j];
-                        }
-                        // If it's not possible to swap a '?' for the corresponding
-                        // value in the full code, the short code is not valid,
-                        // and checking can stop
-                        else
-                        {
-                            valid = false;
-                            break;
-                        }
-                    }
-                }
-
-                if (!valid)
-                {
-                    continue;
-                }
-                
-                barcodeInstructions = shortened.Count;
-                break;
-            }
-            
-            instructions += barcodeInstructions;
+            shortest = FindShortestInstructionSequence(barcode);
+            instructions += shortest.Length;
         }
 
         Console.WriteLine(instructions);
@@ -80,37 +34,60 @@ class Program
         // Day 4 - Part 2
         // ==============
         
-        List<char> code = new List<char>();
+        int totalCharacters = barcodes.Sum(barcode => barcode.Length);
+        int offset = 0;
+        
+        char[] code = new char[totalCharacters];
         
         foreach (char[] barcode in barcodes)
         {
-            code.AddRange(barcode);
+            Array.Copy(barcode, 0, code, offset, barcode.Length);
+            offset += barcode.Length;
         }
-        
-        instructions = code.Count;
-        
-        for (int i = 0; i < code.Count; i++)
+
+        shortest = FindShortestInstructionSequence(code);
+        instructions = shortest.Length;
+
+        Console.WriteLine(instructions);
+    }
+
+    static string FindShortestInstructionSequence(char[] barcode)
+    {
+        List<char> shortened = new List<char>();
+
+        // Iteratively try longer and longer sequences, until one is found that works
+        for (int i = 0; i < barcode.Length; i++)
         {
-            List<char> shortened = code.ToList().GetRange(0, i + 1);       
-                
+            // Trying a sequence of length i
+            shortened = barcode.ToList().GetRange(0, i + 1);
+
             bool valid = true;
-            
-            for (int j = 0; j < code.Count; j++)
+
+            for (int j = 0; j < barcode.Length; j++)
             {
-                bool variable = code[j] == '?';
-                int shortIndex = j % shortened.Count;    
-                
-                if (shortened[shortIndex] != code[j] && !variable)
+                // If the character at this position is a '?' it can be safely ignored
+                bool variable = barcode[j] == '?';
+
+                // The shortened code can be looped infinitely,
+                // so the index within the loop is found
+                int shortIndex = j % shortened.Count;
+
+                if (shortened[shortIndex] == barcode[j] || variable)
                 {
-                    if (shortened[shortIndex] == '?')
-                    {
-                        shortened[shortIndex] = code[j];
-                    }
-                    else
-                    {
-                        valid = false;
-                        break;
-                    }
+                    continue;
+                }
+                
+                // Either the shortened code contains a '?' which can be replaced
+                if (shortened[shortIndex] == '?')
+                {
+                    shortened[shortIndex] = barcode[j];
+                }
+                
+                // Or, the shortened code is invalid
+                else
+                {
+                    valid = false;
+                    break;
                 }
             }
 
@@ -118,11 +95,10 @@ class Program
             {
                 continue;
             }
-            
-            instructions = shortened.Count;
+
             break;
         }
-        
-        Console.WriteLine(instructions);
+
+        return new string(shortened.ToArray());
     }
 }
